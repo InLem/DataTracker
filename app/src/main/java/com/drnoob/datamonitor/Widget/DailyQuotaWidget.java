@@ -1,0 +1,150 @@
+package com.drnoob.datamonitor.Widget;
+
+import static com.drnoob.datamonitor.core.Values.*;
+import static com.drnoob.datamonitor.utils.NetworkStatsHelper.*;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.RemoteException;
+import android.view.View;
+import android.widget.RemoteViews;
+import androidx.preference.PreferenceManager;
+import com.drnoob.datamonitor.R;
+import com.drnoob.datamonitor.ui.activities.MainActivity;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
+public class DailyQuotaWidget extends AppWidgetProvider {
+    @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+        for (int id : ids) updateWidget(context, manager, id);
+    }
+
+    @Override public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
+        if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            int[] ids = manager.getAppWidgetIds(new ComponentName(context, DailyQuotaWidget.class));
+            onUpdate(context, manager, ids);
+        }
+    }
+
+    private void updateWidget(Context context, AppWidgetManager manager, int id) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.daily_quota_widget);
+        android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        String resetType = prefs.getString(DATA_RESET, "null");
+        long todayUsed = 0L, cycleUsed = 0L;
+        boolean available = false;
+        try {
+            Long[] today = getDeviceMobileDataUsage(context, SESSION_TODAY, -1);
+            todayUsed = today == null || today[2] == null ? 0L : Math.max(0L, today[2]);
+            int session = SESSION_TODAY, startDate = -1;
+            if (DATA_RESET_MONTHLY.equals(resetType)) {
+                session = SESSION_MONTHLY;
+                startDate = prefs.getInt(DATA_RESET_DATE, 1);
+            } else if (DATA_RESET_DAILY.equals(resetType)) {
+                startDate = 1;
+            } else if (DATA_RESET_CUSTOM.equals(resetType)) {
+                session = SESSION_CUSTOM;
+            }
+            Long[] cycle = getDeviceMobileDataUsage(context, session, startDate);
+            cycleUsed = cycle == null || cycle[2] == null ? 0L : Math.max(0L, cycle[2]);
+            available = true;
+        } catch (ParseException | RemoteException | RuntimeException e) {
+            android.util.Log.e("DailyQuotaWidget", "Unable to read mobile data usage", e);
+        }
+
+        boolean smart = prefs.getBoolean("smart_data_allocation", false);
+        float quotaMb = prefs.getFloat(smart ? DATA_QUOTA : DATA_QUOTA_CUSTOM, -1f);
+        if (available && quotaMb > 0f) {
+            long quota = getDataLimitBytes(quotaMb, context);
+            long left = Math.max(0L, quota - todayUsed);
+            views.setTextViewText(R.id.daily_widget_today_value, fmt(context, todayUsed));
+            views.setTextViewText(R.id.daily_widget_today_detail,
+                    context.getString(R.string.daily_widget_used_of, fmt(context, todayUsed), fmt(context, quota)));
+            views.setTextViewText(R.id.daily_widget_today_remaining,
+                    context.getString(R.string.daily_widget_left, fmt(context, left)));
+            views.setProgressBar(R.id.daily_widget_today_progress, 100, percent(todayUsed, quota), false);
+            views.setViewVisibility(R.id.daily_widget_today_remaining, View.VISIBLE);
+            views.setViewVisibility(R.id.daily_widget_today_progress, View.VISIBLE);
+        } else {
+            views.setTextViewText(R.id.daily_widget_today_value, "—");
+            views.setTextViewText(R.id.daily_widget_today_detail, context.getString(R.string.daily_widget_quota_not_set));
+            views.setViewVisibility(R.id.daily_widget_today_remaining, View.GONE);
+            views.setViewVisibility(R.id.daily_widget_today_progress, View.GONE);
+        }
+
+        float limitGb = prefs.getFloat(DATA_LIMIT, -1f);
+        if (available && limitGb > 0f) {
+            long limit = convertGBToBytes(context, limitGb);
+            long left = Math.max(0L, limit - cycleUsed);
+            views.setTextViewText(R.id.daily_widget_cycle_value, fmt(context, cycleUsed));
+            views.setTextViewText(R.id.daily_widget_cycle_detail,
+                    context.getString(R.string.daily_widget_used_of, fmt(context, cycleUsed), fmt(context, limit)));
+            views.setTextViewText(R.id.daily_widget_cycle_remaining,
+                    context.getString(R.string.daily_widget_left, fmt(context, left)));
+            views.setProgressBar(R.id.daily_widget_cycle_progress, 100, percent(cycleUsed, limit), false);
+            views.setViewVisibility(R.id.daily_widget_cycle_remaining, View.VISIBLE);
+            views.setViewVisibility(R.id.daily_widget_cycle_progress, View.VISIBLE);
+        } else {
+            views.setTextViewText(R.id.daily_widget_cycle_value, available ? fmt(context, cycleUsed) : "—");
+            views.setTextViewText(R.id.daily_widget_cycle_detail, context.getString(R.string.daily_widget_cycle_no_limit));
+            views.setViewVisibility(R.id.daily_widget_cycle_remaining, View.GONE);
+            views.setViewVisibility(R.id.daily_widget_cycle_progress, View.GONE);
+        }
+
+        String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+        int days = daysLeft(prefs, resetType);
+        String footer = days >= 0
+                ? context.getString(R.string.daily_widget_footer_days, days, time)
+                : context.getString(R.string.daily_widget_footer_updated, time);
+        views.setTextViewText(R.id.daily_widget_footer, footer);
+        Intent open = new Intent(context, MainActivity.class);
+        PendingIntent pi = PendingIntent.getActivity(context, id, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        views.setOnClickPendingIntent(R.id.daily_widget_root, pi);
+        manager.updateAppWidget(id, views);
+    }
+
+    private static String fmt(Context context, long bytes) {
+        long value = Math.max(0L, bytes);
+        return formatData(context, value / 2L, value / 2L)[2];
+    }
+
+    private static int percent(long used, long total) {
+        return total <= 0L ? 0 : (int) Math.min(100L, Math.max(0L, Math.round(used * 100d / total)));
+    }
+
+    private static int daysLeft(android.content.SharedPreferences prefs, String type) {
+        Calendar end = Calendar.getInstance();
+        long now = System.currentTimeMillis();
+        if (DATA_RESET_MONTHLY.equals(type)) {
+            int date = Math.max(1, prefs.getInt(DATA_RESET_DATE, 1));
+            end.set(Calendar.DAY_OF_MONTH, Math.min(date, end.getActualMaximum(Calendar.DAY_OF_MONTH)));
+            end.set(Calendar.HOUR_OF_DAY, 0); end.set(Calendar.MINUTE, 0);
+            end.set(Calendar.SECOND, 0); end.set(Calendar.MILLISECOND, 0);
+            if (end.getTimeInMillis() <= now) end.add(Calendar.MONTH, 1);
+        } else if (DATA_RESET_DAILY.equals(type)) {
+            end.add(Calendar.DAY_OF_MONTH, 1);
+            end.set(Calendar.HOUR_OF_DAY, prefs.getInt("reset_hour", 0));
+            end.set(Calendar.MINUTE, prefs.getInt("reset_min", 0));
+            end.set(Calendar.SECOND, 0); end.set(Calendar.MILLISECOND, 0);
+            if (end.getTimeInMillis() <= now) end.add(Calendar.DAY_OF_MONTH, 1);
+        } else if (DATA_RESET_CUSTOM.equals(type)) {
+            long date = prefs.getLong(DATA_RESET_CUSTOM_DATE_END, 0L);
+            if (date <= 0L) return -1;
+            end.setTimeInMillis(date);
+            end.set(Calendar.HOUR_OF_DAY, prefs.getInt(DATA_RESET_CUSTOM_DATE_END_HOUR, 11));
+            end.set(Calendar.MINUTE, prefs.getInt(DATA_RESET_CUSTOM_DATE_END_MIN, 59));
+            end.set(Calendar.SECOND, 0); end.set(Calendar.MILLISECOND, 0);
+            if (end.getTimeInMillis() <= now) return 0;
+        } else return -1;
+        return (int) Math.ceil(Math.max(0L, end.getTimeInMillis() - now) / 86400000d);
+    }
+}
