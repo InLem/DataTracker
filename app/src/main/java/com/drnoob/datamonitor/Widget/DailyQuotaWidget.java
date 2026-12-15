@@ -50,7 +50,9 @@ public class DailyQuotaWidget extends AppWidgetProvider {
 
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (Intent.ACTION_SCREEN_ON.equals(intent.getAction()) || ACTION_REFRESH.equals(intent.getAction())) {
+        if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())
+                || Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
+                || ACTION_REFRESH.equals(intent.getAction())) {
             AppWidgetManager manager = AppWidgetManager.getInstance(context);
             int[] ids = manager.getAppWidgetIds(new ComponentName(context, DailyQuotaWidget.class));
             onUpdate(context, manager, ids);
