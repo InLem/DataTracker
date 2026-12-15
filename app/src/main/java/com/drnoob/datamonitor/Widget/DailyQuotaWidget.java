@@ -171,8 +171,10 @@ public class DailyQuotaWidget extends AppWidgetProvider {
         Calendar end = Calendar.getInstance();
         long now = System.currentTimeMillis();
         if (DATA_RESET_MONTHLY.equals(type)) {
+            // Match NetworkStatsHelper's lenient monthly-date handling (e.g. day 31
+            // rolls into the following month when the current month is shorter).
             int date = Math.max(1, prefs.getInt(DATA_RESET_DATE, 1));
-            end.set(Calendar.DAY_OF_MONTH, Math.min(date, end.getActualMaximum(Calendar.DAY_OF_MONTH)));
+            end.set(Calendar.DAY_OF_MONTH, date);
             end.set(Calendar.HOUR_OF_DAY, 0); end.set(Calendar.MINUTE, 0);
             end.set(Calendar.SECOND, 0); end.set(Calendar.MILLISECOND, 0);
             if (end.getTimeInMillis() <= now) end.add(Calendar.MONTH, 1);
