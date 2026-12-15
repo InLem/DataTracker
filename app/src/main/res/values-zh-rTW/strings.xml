@@ -466,4 +466,13 @@
     <string name="label_plan_details_title_custom">活躍的自訂方案</string>
     <string name="buttercookie42">buttercookie42</string>
     <string name="buttercookie42_summary">開發者</string>
+
+    <string name="daily_widget_today">今日</string>
+    <string name="daily_widget_cycle">本期</string>
+    <string name="daily_widget_used_of">已用 %1$s／配額 %2$s</string>
+    <string name="daily_widget_left">剩餘 %1$s</string>
+    <string name="daily_widget_quota_not_set">請先在 Data Tracker 設定每日配額</string>
+    <string name="daily_widget_cycle_no_limit">尚未設定本期流量上限</string>
+    <string name="daily_widget_footer_days">剩餘 %1$d 天 · 更新於 %2$s</string>
+    <string name="daily_widget_footer_updated">更新於 %1$s</string>
 </resources>
