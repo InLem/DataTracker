@@ -96,6 +96,34 @@
             android:layout_below="@id/mobile_data_label"/>
 
         <TextView
+            android:id="@+id/widget_daily_quota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/text_small"
+            android:paddingEnd="@dimen/margin_small"
+            android:layout_alignStart="@id/mobile_data_label"
+            android:layout_below="@id/widget_mobile_data_used"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/widget_daily_quota_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="@color/primary"
+            android:progressBackgroundTint="@color/widget_progress_background"
+            android:layout_alignStart="@id/mobile_data_label"
+            android:layout_alignEnd="@id/widget_mobile_data_used"
+            android:layout_below="@id/widget_daily_quota"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="@dimen/margin_extra_small"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/widget_data_usage_remaining"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -105,7 +133,7 @@
             android:textSize="@dimen/text_small"
             android:paddingEnd="@dimen/margin_small"
             android:layout_alignStart="@id/mobile_data_label"
-            android:layout_below="@id/widget_mobile_data_used"/>
+            android:layout_below="@id/widget_daily_quota_progress"/>
 
     </RelativeLayout>
 
