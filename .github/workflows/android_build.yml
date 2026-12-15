@@ -94,14 +94,14 @@ jobs:
           path: app/build/reports
           if-no-files-found: ignore
 
-      # Publish only from main, so draft feature-branch builds are never
-      # exposed as public releases. The uploaded release asset has a stable name.
+      # Publish signed APKs from main and the user's active feature branch.
+      # Pull requests remain build-only. The release asset has a stable name.
       - name: Prepare published APK
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/widget-dual-quota')
         run: cp app/build/outputs/apk/release/*.apk DataTracker.apk
 
       - name: Publish GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/widget-dual-quota')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: datatracker-build-${{ github.run_number }}
