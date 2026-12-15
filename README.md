@@ -56,9 +56,6 @@
 
 本專案是從 [Sergey842248/DataTracker](https://github.com/Sergey842248/DataTracker) 分支而來，其基礎則源自 [itsdrnoob/DataMonitor](https://github.com/itsdrnoob/DataMonitor)。原作者的著作權聲明均予以保留。由 **InLem** 維護的分支修改內容，請參閱 [MODIFICATIONS.md](MODIFICATIONS.md)。
 
-## 問題回報與支援
-
-如果你覺得這個應用程式實用，歡迎為本專案點選 Star 或建立自己的 Fork。若遇到問題或有功能建議，請至 [GitHub Issues](https://github.com/InLem/DataTracker/issues) 回報。
 
 ## 授權條款
 
