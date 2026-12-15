@@ -11,7 +11,7 @@ Monitor your mobile data and Wi-Fi usage in one place.
 
 </div>
 
-> This repository is an actively maintained fork of Data Tracker. It preserves the original app and adds independent improvements, including an additional data-usage widget.
+> This repository is an actively maintained fork of Data Tracker. It preserves the original app and documents independent improvements maintained by InLem.
 
 ## Features
 
@@ -38,7 +38,9 @@ This fork adds a separate widget that displays two usage periods at the same tim
 - **Today's usage** — tracks data consumed during the current day.
 - **Billing-cycle usage** — tracks data consumed during the current billing period.
 
-The two counters are tracked independently. The new widget is provided separately from the original Data Tracker widget, so the original widget and its behavior remain unchanged.
+The two counters are tracked independently. The new widget is separate from the original Data Tracker widget, so the original widget and its behavior remain unchanged.
+
+
 
 #### Adding the widget
 
@@ -57,10 +59,14 @@ You can also install and track future updates with [Obtainium](https://github.co
 
 See [GitHub Releases](https://github.com/InLem/DataTracker/releases) for build downloads and release notes.
 
+## Project origin and modifications
+
+This is a fork of [Sergey842248/DataTracker](https://github.com/Sergey842248/DataTracker), based on [itsdrnoob/DataMonitor](https://github.com/itsdrnoob/DataMonitor). The original authors' notices are retained. Fork-specific changes maintained by **InLem** are documented in [MODIFICATIONS.md](MODIFICATIONS.md).
+
 ## Support
 
 If you find the app useful, please consider starring or forking this repository. Bug reports and feature suggestions are welcome through [GitHub Issues](https://github.com/InLem/DataTracker/issues).
 
 ## License
 
-This project is distributed under the [GPL-3.0 license](LICENSE).
+This project is distributed under the [GNU GPL-3.0 license](LICENSE). See [MODIFICATIONS.md](MODIFICATIONS.md) for project provenance and information about matching source code for releases.
