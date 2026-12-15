@@ -115,7 +115,7 @@
             android:max="100"
             android:progress="0"
             android:progressTint="@color/primary"
-            android:progressBackgroundTint="@color/widget_progress_background"
+            android:progressBackgroundTint="@color/graph_divider_primary"
             android:layout_alignStart="@id/mobile_data_label"
             android:layout_alignEnd="@id/widget_mobile_data_used"
             android:layout_below="@id/widget_daily_quota"
