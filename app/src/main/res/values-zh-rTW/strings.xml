@@ -35,6 +35,7 @@
     <string name="title_data_usage">已使用流量</string>
     <string name="action_update">更新</string>
     <string name="data_remaining_placeholder">剩餘 0.00 GB</string>
+    <string name="widget_daily_quota">今日已用 %1$s／配額 %2$s</string>
     <string name="app_version_placeholder" translatable="false">v1.0</string>
     <string name="label_dev">Bitroid ❤ 用心製作</string>
     <string name="label_loading_apps">載入應用程式中</string>
