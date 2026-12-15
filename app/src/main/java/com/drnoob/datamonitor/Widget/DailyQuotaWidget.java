@@ -3,6 +3,9 @@
  *
  * This file is a part of Data Tracker <https://github.com/Sergey842248/DataTracker>
  *
+ * Fork-specific Daily Quota Widget implementation added by InLem on 2026-12-15.
+ * See the repository's MODIFICATIONS.md for project provenance and change details.
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
