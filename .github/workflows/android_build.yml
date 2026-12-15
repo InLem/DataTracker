@@ -5,6 +5,7 @@ on:
   push:
     branches: [ master, feature/widget-dual-quota ]
   pull_request:
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -13,6 +14,10 @@ jobs:
   build:
     name: Build apk and run tests
     runs-on: ubuntu-latest
+    env:
+      # Keep every CI APK newer than the previous 2.8.9 (versionCode 289).
+      # GitHub's run_number increases across workflow runs.
+      VERSION_CODE: ${{ 290 + github.run_number }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,11 +40,48 @@ jobs:
       - name: Run Local Tests
         run: ./gradlew test
 
+      # Pull-request builds remain debug-only. This avoids requiring signing
+      # secrets for PRs (including PRs created from forks).
+      - name: Validate and decode release signing key
+        if: github.event_name != 'pull_request'
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in SIGNING_KEYSTORE_BASE64 SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/datatracker-release.p12"
+          test -s "${{ runner.temp }}/datatracker-release.p12"
+          echo "ANDROID_SIGNING_KEYSTORE=${{ runner.temp }}/datatracker-release.p12" >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK
+        if: github.event_name != 'pull_request'
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: datatracker-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload signed Release APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: datatracker-release-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload build reports
