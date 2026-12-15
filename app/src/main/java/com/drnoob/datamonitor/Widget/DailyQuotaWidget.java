@@ -130,7 +130,8 @@ public class DailyQuotaWidget extends AppWidgetProvider {
 
         float limitGb = prefs.getFloat(DATA_LIMIT, -1f);
         if (available && limitGb > 0f) {
-            long limit = convertGBToBytes(context, limitGb);
+            // DATA_LIMIT is stored in MB, regardless of the unit selected in the plan editor.
+            long limit = getDataLimitBytes(limitGb, context);
             long left = Math.max(0L, limit - cycleUsed);
             views.setTextViewText(R.id.daily_widget_cycle_value, fmt(context, cycleUsed));
             views.setTextViewText(R.id.daily_widget_cycle_detail,
