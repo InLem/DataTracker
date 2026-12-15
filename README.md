@@ -50,14 +50,6 @@
 
 前往 [GitHub Releases 發布頁面](https://github.com/InLem/DataTracker/releases/latest)下載最新 APK。
 
-也可以使用 [Obtainium](https://github.com/ImranR98/Obtainium) 安裝並追蹤後續更新，來源網址請填入：
-
-**https://github.com/InLem/DataTracker**
-
-## 版本更新紀錄
-
-請前往 [GitHub Releases](https://github.com/InLem/DataTracker/releases) 查看 APK 下載及各版本更新內容。
-
 ## 專案來源與修改紀錄
 
 本專案是從 [Sergey842248/DataTracker](https://github.com/Sergey842248/DataTracker) 分支而來，其基礎則源自 [itsdrnoob/DataMonitor](https://github.com/itsdrnoob/DataMonitor)。原作者的著作權聲明均予以保留。由 **InLem** 維護的分支修改內容，請參閱 [MODIFICATIONS.md](MODIFICATIONS.md)。
