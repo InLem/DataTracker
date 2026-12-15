@@ -106,6 +106,10 @@ jobs:
         with:
           tag_name: datatracker-build-${{ github.run_number }}
           name: DataTracker ${{ github.run_number }}
-          body: Automated signed Android release from commit ${{ github.sha }}.
+          body: |
+            Automated signed Android release from commit ${{ github.sha }}.
+
+            This APK is distributed under GPL-3.0. The corresponding source code is available in this release's automatically generated **Source code (zip)** and **Source code (tar.gz)** archives, and at the commit above.
+            Project origin, retained upstream notices, and fork-specific changes: https://github.com/InLem/DataTracker/blob/feature/widget-dual-quota/MODIFICATIONS.md
           files: DataTracker.apk
           make_latest: true
