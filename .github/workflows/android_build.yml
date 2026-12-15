@@ -14,10 +14,6 @@ jobs:
   build:
     name: Build apk and run tests
     runs-on: ubuntu-latest
-    env:
-      # Keep every CI APK newer than the previous 2.8.9 (versionCode 289).
-      # GitHub's run_number increases across workflow runs.
-      VERSION_CODE: ${{ 290 + github.run_number }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,6 +29,9 @@ jobs:
         with:
           validate-wrappers: true
           gradle-home-cache-cleanup: true
+
+      - name: Set monotonically increasing Android version code
+        run: echo "VERSION_CODE=$((290 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
 
       - name: Build Project with gradle
         run: ./gradlew assembleDebug
