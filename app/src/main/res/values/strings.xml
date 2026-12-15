@@ -531,4 +531,13 @@
     <string name="buttercookie42">buttercookie42</string>
     <string name="buttercookie42_summary">Developer</string>
     <string name="recurring">Recurring</string>
-n</resources>
+n
+    <string name="daily_widget_today">Today</string>
+    <string name="daily_widget_cycle">This cycle</string>
+    <string name="daily_widget_used_of">%1$s used of %2$s</string>
+    <string name="daily_widget_left">%1$s left</string>
+    <string name="daily_widget_quota_not_set">Set a daily quota in Data Tracker</string>
+    <string name="daily_widget_cycle_no_limit">No cycle limit configured</string>
+    <string name="daily_widget_footer_days">%1$d days left · Updated %2$s</string>
+    <string name="daily_widget_footer_updated">Updated %1$s</string>
+</resources>
