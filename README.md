@@ -44,7 +44,7 @@
 
 在 Android 手機的主畫面開啟「小工具」選單，找到並新增 **Daily Quota Widget（每日流量小工具）**。
 
-![小工具新增教學](https://raw.githubusercontent.com/InLem/DataTracker/main/Image/Add%20Widgets.jpg)
+![小工具新增教學](https://raw.githubusercontent.com/InLem/DataTracker/widget-dual-quota/Image/Add%20Widgets.jpg)
 
 ## 下載與安裝
 
