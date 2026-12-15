@@ -22,6 +22,7 @@ package com.drnoob.datamonitor.Widget;
 import static com.drnoob.datamonitor.core.Values.*;
 import static com.drnoob.datamonitor.utils.NetworkStatsHelper.*;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -41,17 +42,42 @@ import java.util.Date;
 import java.util.Locale;
 
 public class DailyQuotaWidget extends AppWidgetProvider {
+    private static final String ACTION_REFRESH = "com.future.datatracker.action.REFRESH_DAILY_QUOTA_WIDGET";
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) updateWidget(context, manager, id);
+        if (ids.length > 0) scheduleRefresh(context);
     }
 
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
+        if (Intent.ACTION_SCREEN_ON.equals(intent.getAction()) || ACTION_REFRESH.equals(intent.getAction())) {
             AppWidgetManager manager = AppWidgetManager.getInstance(context);
             int[] ids = manager.getAppWidgetIds(new ComponentName(context, DailyQuotaWidget.class));
             onUpdate(context, manager, ids);
         }
+    }
+
+    @Override public void onDisabled(Context context) {
+        Intent intent = new Intent(context, DailyQuotaWidget.class).setAction(ACTION_REFRESH);
+        PendingIntent pending = PendingIntent.getBroadcast(context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarms != null) alarms.cancel(pending);
+    }
+
+    private static void scheduleRefresh(Context context) {
+        int[] ids = AppWidgetManager.getInstance(context)
+                .getAppWidgetIds(new ComponentName(context, DailyQuotaWidget.class));
+        if (ids.length == 0) return;
+        int interval = PreferenceManager.getDefaultSharedPreferences(context)
+                .getInt("widget_refresh_interval", 60000);
+        interval = Math.max(60000, interval);
+        Intent intent = new Intent(context, DailyQuotaWidget.class).setAction(ACTION_REFRESH);
+        PendingIntent pending = PendingIntent.getBroadcast(context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarms != null) alarms.setInexactRepeating(AlarmManager.RTC,
+                System.currentTimeMillis() + interval, interval, pending);
     }
 
     private void updateWidget(Context context, AppWidgetManager manager, int id) {
