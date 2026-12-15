@@ -87,10 +87,18 @@ public class DailyQuotaWidget extends AppWidgetProvider {
         android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         String resetType = prefs.getString(DATA_RESET, "null");
         long todayUsed = 0L, cycleUsed = 0L;
-        boolean available = false;
+        boolean todayAvailable = false, cycleAvailable = false;
         try {
             Long[] today = getDeviceMobileDataUsage(context, SESSION_TODAY, -1);
-            todayUsed = today == null || today[2] == null ? 0L : Math.max(0L, today[2]);
+            if (today != null && today.length > 2 && today[2] != null) {
+                todayUsed = Math.max(0L, today[2]);
+                todayAvailable = true;
+            }
+        } catch (ParseException | RemoteException | RuntimeException e) {
+            android.util.Log.e("DailyQuotaWidget", "Unable to read today's mobile data usage", e);
+        }
+
+        try {
             int session = SESSION_TODAY, startDate = -1;
             if (DATA_RESET_MONTHLY.equals(resetType)) {
                 session = SESSION_MONTHLY;
@@ -101,15 +109,17 @@ public class DailyQuotaWidget extends AppWidgetProvider {
                 session = SESSION_CUSTOM;
             }
             Long[] cycle = getDeviceMobileDataUsage(context, session, startDate);
-            cycleUsed = cycle == null || cycle[2] == null ? 0L : Math.max(0L, cycle[2]);
-            available = true;
+            if (cycle != null && cycle.length > 2 && cycle[2] != null) {
+                cycleUsed = Math.max(0L, cycle[2]);
+                cycleAvailable = true;
+            }
         } catch (ParseException | RemoteException | RuntimeException e) {
-            android.util.Log.e("DailyQuotaWidget", "Unable to read mobile data usage", e);
+            android.util.Log.e("DailyQuotaWidget", "Unable to read current-cycle mobile data usage", e);
         }
 
         boolean smart = prefs.getBoolean("smart_data_allocation", false);
         float quotaMb = prefs.getFloat(smart ? DATA_QUOTA : DATA_QUOTA_CUSTOM, -1f);
-        if (available && quotaMb > 0f) {
+        if (todayAvailable && quotaMb > 0f) {
             // Daily quota preferences are stored in MiB, matching DailyQuotaAlertReceiver.
             long quota = (long) (quotaMb * 1024d * 1024d);
             long left = Math.max(0L, quota - todayUsed);
@@ -129,7 +139,7 @@ public class DailyQuotaWidget extends AppWidgetProvider {
         }
 
         float limitGb = prefs.getFloat(DATA_LIMIT, -1f);
-        if (available && limitGb > 0f) {
+        if (cycleAvailable && limitGb > 0f) {
             // DATA_LIMIT is stored in MB, regardless of the unit selected in the plan editor.
             long limit = getDataLimitBytes(limitGb, context);
             long left = Math.max(0L, limit - cycleUsed);
@@ -142,7 +152,7 @@ public class DailyQuotaWidget extends AppWidgetProvider {
             views.setViewVisibility(R.id.daily_widget_cycle_remaining, View.VISIBLE);
             views.setViewVisibility(R.id.daily_widget_cycle_progress, View.VISIBLE);
         } else {
-            views.setTextViewText(R.id.daily_widget_cycle_value, available ? fmt(context, cycleUsed) : "—");
+            views.setTextViewText(R.id.daily_widget_cycle_value, cycleAvailable ? fmt(context, cycleUsed) : "—");
             views.setTextViewText(R.id.daily_widget_cycle_detail, context.getString(R.string.daily_widget_cycle_no_limit));
             views.setViewVisibility(R.id.daily_widget_cycle_remaining, View.GONE);
             views.setViewVisibility(R.id.daily_widget_cycle_progress, View.GONE);
