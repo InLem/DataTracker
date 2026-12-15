@@ -40,6 +40,7 @@
     <string name="title_data_usage">Data usage</string>
     <string name="action_update">Update</string>
     <string name="data_remaining_placeholder">0.00 GB remaining</string>
+    <string name="widget_daily_quota">%1$s used / %2$s daily quota</string>
     <string name="app_version_placeholder" translatable="false">v1.0</string>
     <string name="label_dev">Made with ❤</string>
     <string name="label_loading_apps">Loading apps</string>
