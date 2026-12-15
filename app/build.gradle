@@ -9,20 +9,38 @@ android {
 
     ndkVersion '27.0.12077973'
 
+    // CI supplies a monotonically increasing version code for each workflow run.
+    // Local builds default to 290, which is newer than the previous 2.8.9 release.
+    def trackerVersionCode = (System.getenv("VERSION_CODE") ?: "290").toInteger()
+
     defaultConfig {
         applicationId "com.future.datatracker"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 289
-        versionName '2.8.9'
+        versionCode trackerVersionCode
+        versionName '2.9.0'
         resConfigs "en", "ar", "cs", "de", "es", "fr", "hi", "in", "it", "iw", "ja", "ko", "ml", "mr", "ms",
                 "nb-rNO", "nl", "pl", "pt-rBR", "ro", "ru", "tr", "uk", "uz", "vi", "zh-rCN", "zh-rTW"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        release {
+            def signingKeystore = System.getenv("ANDROID_SIGNING_KEYSTORE")
+            if (signingKeystore) {
+                storeFile file(signingKeystore)
+                storeType "pkcs12"
+                storePassword System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
