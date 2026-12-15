@@ -20,6 +20,8 @@
 package com.drnoob.datamonitor.Widget;
 
 import static com.drnoob.datamonitor.core.Values.DATA_LIMIT;
+import static com.drnoob.datamonitor.core.Values.DATA_QUOTA;
+import static com.drnoob.datamonitor.core.Values.DATA_QUOTA_CUSTOM;
 import static com.drnoob.datamonitor.core.Values.DATA_RESET;
 import static com.drnoob.datamonitor.core.Values.DATA_RESET_CUSTOM;
 import static com.drnoob.datamonitor.core.Values.DATA_RESET_CUSTOM_DATE_END;
@@ -92,6 +94,7 @@ public class DataUsageWidget extends AppWidgetProvider {
         Long[] wifi = null;
         String mobileData = null;
         String wifiData = null;
+        Long todayMobileUsedBytes = null;
         int date = PreferenceManager.getDefaultSharedPreferences(context).getInt(DATA_RESET_DATE, 1);
 
         // Check if WiFi usage should be shown BEFORE fetching data
@@ -118,6 +121,10 @@ public class DataUsageWidget extends AppWidgetProvider {
 
             mobileData = formatData(mobile[0], mobile[1])[2];
 
+            // Daily quota is separate from the current plan-cycle limit.
+            // The usage period follows the app's configured daily reset time.
+            todayMobileUsedBytes = getDeviceMobileDataUsage(context, SESSION_TODAY, -1)[2];
+
             // Only fetch WiFi data if it should be shown
             if (showWifiUsage) {
                 wifi = getDeviceWifiDataUsage(context, SESSION_TODAY);
@@ -134,6 +141,30 @@ public class DataUsageWidget extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.data_usage_widget);
 
         views.setTextViewText(R.id.widget_mobile_data_used, mobileData);
+
+        // Show today's quota independently from the plan-cycle remaining data.
+        boolean smartAllocation = PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("smart_data_allocation", false);
+        float dailyQuotaMb = PreferenceManager.getDefaultSharedPreferences(context)
+                .getFloat(smartAllocation ? DATA_QUOTA : DATA_QUOTA_CUSTOM, -1f);
+        if (dailyQuotaMb > 0 && todayMobileUsedBytes != null) {
+            long dailyQuotaBytes = getDataLimitBytes(dailyQuotaMb, context);
+            long usedBytes = Math.max(0L, todayMobileUsedBytes);
+            String dailyQuotaText = formatData(context, dailyQuotaBytes / 2, dailyQuotaBytes / 2)[2];
+            String dailyUsedText = formatData(context, usedBytes / 2, usedBytes / 2)[2];
+            views.setTextViewText(R.id.widget_daily_quota,
+                    context.getString(R.string.widget_daily_quota, dailyUsedText, dailyQuotaText));
+            int quotaProgress = dailyQuotaBytes > 0
+                    ? (int) Math.min(100L, Math.round((double) usedBytes * 100d / dailyQuotaBytes))
+                    : 0;
+            views.setProgressBar(R.id.widget_daily_quota_progress, 100, quotaProgress, false);
+            views.setViewVisibility(R.id.widget_daily_quota, View.VISIBLE);
+            views.setViewVisibility(R.id.widget_daily_quota_progress, View.VISIBLE);
+        } else {
+            views.setTextViewText(R.id.widget_daily_quota, "");
+            views.setViewVisibility(R.id.widget_daily_quota, View.GONE);
+            views.setViewVisibility(R.id.widget_daily_quota_progress, View.GONE);
+        }
 
         // Calculate remaining days
         String remainingDaysText = "";
