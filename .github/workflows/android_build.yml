@@ -20,6 +20,7 @@ on:
       - 'LICENSE*'
       - 'Image/**'
       - 'docs/**'
+      - '.github/workflows/android_build.yml'
   pull_request:
 
 permissions:
