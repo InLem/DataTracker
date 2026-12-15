@@ -3,8 +3,11 @@ name: Android Build
 on:
   workflow_dispatch:
   push:
-    branches: [ master, feature/widget-dual-quota ]
+    branches: [ main, master, feature/widget-dual-quota ]
   pull_request:
+
+permissions:
+  contents: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -90,3 +93,19 @@ jobs:
           name: build-reports
           path: app/build/reports
           if-no-files-found: ignore
+
+      # Publish only from main, so draft feature-branch builds are never
+      # exposed as public releases. The uploaded release asset has a stable name.
+      - name: Prepare published APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: cp app/build/outputs/apk/release/*.apk DataTracker.apk
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: datatracker-build-${{ github.run_number }}
+          name: DataTracker ${{ github.run_number }}
+          body: Automated signed Android release from commit ${{ github.sha }}.
+          files: DataTracker.apk
+          make_latest: true
