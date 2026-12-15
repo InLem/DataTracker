@@ -184,8 +184,6 @@ jobs:
             Automatically published after a successful build and test run.
 
             Commit: ${{ github.sha }}
-            Version code: ${{ 290 + github.run_number }}
-
             This APK is distributed under GPL-3.0. The corresponding source code is available in this release's automatically generated **Source code (zip)** and **Source code (tar.gz)** archives, and at the commit above.
             Project origin, retained upstream notices, and fork-specific changes: https://github.com/InLem/DataTracker/blob/feature/widget-dual-quota/MODIFICATIONS.md
           files: DataTracker.apk
