@@ -177,7 +177,7 @@ public class DailyQuotaWidget extends AppWidgetProvider {
             end.set(Calendar.SECOND, 0); end.set(Calendar.MILLISECOND, 0);
             if (end.getTimeInMillis() <= now) end.add(Calendar.MONTH, 1);
         } else if (DATA_RESET_DAILY.equals(type)) {
-            end.add(Calendar.DAY_OF_MONTH, 1);
+            // The next reset may still be later today; only advance when it has passed.
             end.set(Calendar.HOUR_OF_DAY, prefs.getInt("reset_hour", 0));
             end.set(Calendar.MINUTE, prefs.getInt("reset_min", 0));
             end.set(Calendar.SECOND, 0); end.set(Calendar.MILLISECOND, 0);
