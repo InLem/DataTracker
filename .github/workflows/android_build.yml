@@ -13,6 +13,13 @@ on:
           - formal_release
   push:
     branches: [ main, master, feature/widget-dual-quota ]
+    # 文件與圖片變更不需要重新建置或發布 APK。
+    paths-ignore:
+      - '**/*.md'
+      - 'README*'
+      - 'LICENSE*'
+      - 'Image/**'
+      - 'docs/**'
   pull_request:
 
 permissions:
