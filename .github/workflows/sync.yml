@@ -1,8 +1,9 @@
-name: Mirror to GitLab
+name: Mirror to GitLab (disabled)
+
+# GitLab mirroring is no longer used. Keep this workflow manual-only
+# so it does not request GitLab credentials on every main branch push.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   mirror:
