@@ -2,6 +2,15 @@ name: Android Build
 
 on:
   workflow_dispatch:
+    inputs:
+      release_type:
+        description: '選擇建置類型；只有選擇正式版才會建立 GitHub Release'
+        required: true
+        type: choice
+        default: build_only
+        options:
+          - build_only
+          - formal_release
   push:
     branches: [ main, master, feature/widget-dual-quota ]
   pull_request:
@@ -94,14 +103,15 @@ jobs:
           path: app/build/reports
           if-no-files-found: ignore
 
-      # Publish signed APKs from main and the user's active feature branch.
-      # Pull requests remain build-only. The release asset has a stable name.
+      # Pushes and normal manual builds only create signed APK artifacts.
+      # A GitHub Release is created only when workflow_dispatch explicitly
+      # selects formal_release.
       - name: Prepare published APK
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/widget-dual-quota')
+        if: github.event_name == 'workflow_dispatch' && inputs.release_type == 'formal_release'
         run: cp app/build/outputs/apk/release/*.apk DataTracker.apk
 
       - name: Publish GitHub Release
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/widget-dual-quota')
+        if: github.event_name == 'workflow_dispatch' && inputs.release_type == 'formal_release'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: datatracker-build-${{ github.run_number }}
