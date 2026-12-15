@@ -1,3 +1,22 @@
+/*
+ * Copyright (C) 2021 Dr.NooB
+ *
+ * This file is a part of Data Tracker <https://github.com/Sergey842248/DataTracker>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package com.drnoob.datamonitor.Widget;
 
 import static com.drnoob.datamonitor.core.Values.*;
@@ -63,7 +82,8 @@ public class DailyQuotaWidget extends AppWidgetProvider {
         boolean smart = prefs.getBoolean("smart_data_allocation", false);
         float quotaMb = prefs.getFloat(smart ? DATA_QUOTA : DATA_QUOTA_CUSTOM, -1f);
         if (available && quotaMb > 0f) {
-            long quota = getDataLimitBytes(quotaMb, context);
+            // Daily quota preferences are stored in MiB, matching DailyQuotaAlertReceiver.
+            long quota = (long) (quotaMb * 1024d * 1024d);
             long left = Math.max(0L, quota - todayUsed);
             views.setTextViewText(R.id.daily_widget_today_value, fmt(context, todayUsed));
             views.setTextViewText(R.id.daily_widget_today_detail,
@@ -137,7 +157,12 @@ public class DailyQuotaWidget extends AppWidgetProvider {
             end.set(Calendar.SECOND, 0); end.set(Calendar.MILLISECOND, 0);
             if (end.getTimeInMillis() <= now) end.add(Calendar.DAY_OF_MONTH, 1);
         } else if (DATA_RESET_CUSTOM.equals(type)) {
-            long date = prefs.getLong(DATA_RESET_CUSTOM_DATE_END, 0L);
+            long date;
+            try {
+                date = prefs.getLong(DATA_RESET_CUSTOM_DATE_END, 0L);
+            } catch (ClassCastException e) {
+                date = prefs.getInt(DATA_RESET_CUSTOM_DATE_END, 0);
+            }
             if (date <= 0L) return -1;
             end.setTimeInMillis(date);
             end.set(Calendar.HOUR_OF_DAY, prefs.getInt(DATA_RESET_CUSTOM_DATE_END_HOUR, 11));
