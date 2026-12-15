@@ -2,7 +2,7 @@ name: Android Build
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, feature/widget-dual-quota ]
   pull_request:
 concurrency:
   group: build-${{ github.ref }}
@@ -34,7 +34,7 @@ jobs:
       - name: Run Local Tests
         run: ./gradlew test
 
-        - name: Upload debug APK
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: datatracker-debug-apk
