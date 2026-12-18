@@ -126,11 +126,11 @@ public class DailyQuotaWidget extends AppWidgetProvider {
             // Daily quota preferences are stored in MiB, matching DailyQuotaAlertReceiver.
             long quota = (long) (quotaMb * 1024d * 1024d);
             long left = Math.max(0L, quota - todayUsed);
-            views.setTextViewText(R.id.daily_widget_today_value, fmt(context, todayUsed));
+            views.setTextViewText(R.id.daily_widget_today_value, fmt(context, left));
             views.setTextViewText(R.id.daily_widget_today_detail,
-                    context.getString(R.string.daily_widget_used_of, fmt(context, todayUsed), fmt(context, quota)));
+                    context.getString(R.string.daily_widget_used, fmt(context, todayUsed)));
             views.setTextViewText(R.id.daily_widget_today_remaining,
-                    context.getString(R.string.daily_widget_left, fmt(context, left)));
+                    context.getString(R.string.daily_widget_daily_quota, fmt(context, quota)));
             views.setProgressBar(R.id.daily_widget_today_progress, 100, percent(todayUsed, quota), false);
             views.setViewVisibility(R.id.daily_widget_today_remaining, View.VISIBLE);
             views.setViewVisibility(R.id.daily_widget_today_progress, View.VISIBLE);
@@ -146,11 +146,11 @@ public class DailyQuotaWidget extends AppWidgetProvider {
             // DATA_LIMIT is stored in MB, regardless of the unit selected in the plan editor.
             long limit = getDataLimitBytes(limitMb, context);
             long left = Math.max(0L, limit - cycleUsed);
-            views.setTextViewText(R.id.daily_widget_cycle_value, fmt(context, cycleUsed));
+            views.setTextViewText(R.id.daily_widget_cycle_value, fmt(context, left));
             views.setTextViewText(R.id.daily_widget_cycle_detail,
-                    context.getString(R.string.daily_widget_used_of, fmt(context, cycleUsed), fmt(context, limit)));
+                    context.getString(R.string.daily_widget_used, fmt(context, cycleUsed)));
             views.setTextViewText(R.id.daily_widget_cycle_remaining,
-                    context.getString(R.string.daily_widget_left, fmt(context, left)));
+                    context.getString(R.string.daily_widget_cycle_limit, fmt(context, limit)));
             views.setProgressBar(R.id.daily_widget_cycle_progress, 100, percent(cycleUsed, limit), false);
             views.setViewVisibility(R.id.daily_widget_cycle_remaining, View.VISIBLE);
             views.setViewVisibility(R.id.daily_widget_cycle_progress, View.VISIBLE);
