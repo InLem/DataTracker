@@ -40,6 +40,10 @@
 
 兩個數值分別獨立追蹤。新小工具與原版 Data Tracker 小工具完全分開，不會改變或影響原版小工具及其運作方式。
 
+#### 小工具實際畫面
+
+![每日流量小工具預覽](https://raw.githubusercontent.com/InLem/DataTracker/feature/widget-dual-quota/Image/Screenshot_2026-12-18-09-38-20-681_com.mi.android.globallauncher-edit.jpg)
+
 #### 如何新增小工具
 
 在 Android 手機的主畫面開啟「小工具」選單，找到並新增 **Daily Quota Widget（每日流量小工具）**。
