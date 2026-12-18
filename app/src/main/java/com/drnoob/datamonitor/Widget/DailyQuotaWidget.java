@@ -131,14 +131,19 @@ public class DailyQuotaWidget extends AppWidgetProvider {
                     context.getString(R.string.daily_widget_used, fmt(context, todayUsed)));
             views.setTextViewText(R.id.daily_widget_today_remaining,
                     context.getString(R.string.daily_widget_daily_quota, fmt(context, quota)));
-            views.setProgressBar(R.id.daily_widget_today_progress, 100, percent(todayUsed, quota), false);
+            int todayPercent = percent(todayUsed, quota);
+            views.setProgressBar(R.id.daily_widget_today_progress, 100, todayPercent, false);
+            views.setProgressBar(R.id.daily_widget_today_progress_warning, 100, todayPercent, false);
+            boolean todayWarning = todayPercent >= 80;
             views.setViewVisibility(R.id.daily_widget_today_remaining, View.VISIBLE);
-            views.setViewVisibility(R.id.daily_widget_today_progress, View.VISIBLE);
+            views.setViewVisibility(R.id.daily_widget_today_progress, todayWarning ? View.GONE : View.VISIBLE);
+            views.setViewVisibility(R.id.daily_widget_today_progress_warning, todayWarning ? View.VISIBLE : View.GONE);
         } else {
             views.setTextViewText(R.id.daily_widget_today_value, "—");
             views.setTextViewText(R.id.daily_widget_today_detail, context.getString(R.string.daily_widget_quota_not_set));
             views.setViewVisibility(R.id.daily_widget_today_remaining, View.GONE);
             views.setViewVisibility(R.id.daily_widget_today_progress, View.GONE);
+            views.setViewVisibility(R.id.daily_widget_today_progress_warning, View.GONE);
         }
 
         float limitMb = prefs.getFloat(DATA_LIMIT, -1f);
@@ -151,14 +156,19 @@ public class DailyQuotaWidget extends AppWidgetProvider {
                     context.getString(R.string.daily_widget_used, fmt(context, cycleUsed)));
             views.setTextViewText(R.id.daily_widget_cycle_remaining,
                     context.getString(R.string.daily_widget_cycle_limit, fmt(context, limit)));
-            views.setProgressBar(R.id.daily_widget_cycle_progress, 100, percent(cycleUsed, limit), false);
+            int cyclePercent = percent(cycleUsed, limit);
+            views.setProgressBar(R.id.daily_widget_cycle_progress, 100, cyclePercent, false);
+            views.setProgressBar(R.id.daily_widget_cycle_progress_warning, 100, cyclePercent, false);
+            boolean cycleWarning = cyclePercent >= 80;
             views.setViewVisibility(R.id.daily_widget_cycle_remaining, View.VISIBLE);
-            views.setViewVisibility(R.id.daily_widget_cycle_progress, View.VISIBLE);
+            views.setViewVisibility(R.id.daily_widget_cycle_progress, cycleWarning ? View.GONE : View.VISIBLE);
+            views.setViewVisibility(R.id.daily_widget_cycle_progress_warning, cycleWarning ? View.VISIBLE : View.GONE);
         } else {
             views.setTextViewText(R.id.daily_widget_cycle_value, cycleAvailable ? fmt(context, cycleUsed) : "—");
             views.setTextViewText(R.id.daily_widget_cycle_detail, context.getString(R.string.daily_widget_cycle_no_limit));
             views.setViewVisibility(R.id.daily_widget_cycle_remaining, View.GONE);
             views.setViewVisibility(R.id.daily_widget_cycle_progress, View.GONE);
+            views.setViewVisibility(R.id.daily_widget_cycle_progress_warning, View.GONE);
         }
 
         String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
