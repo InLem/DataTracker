@@ -91,25 +91,25 @@ class SmartDataAllocationService(context: Context, workerParams: WorkerParameter
                     var resetDay = preferences.getInt(DATA_RESET_DATE, 1)
                     val reset = Calendar.getInstance()
 
+                    // Compare calendar dates, not the current time. On the reset day itself,
+                    // the current cycle has already started, so the next reset is next month.
                     today.set(Calendar.HOUR_OF_DAY, 0)
                     today.set(Calendar.MINUTE, 0)
                     today.set(Calendar.SECOND, 0)
+                    today.set(Calendar.MILLISECOND, 0)
 
-                    val daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                    resetDay = if (resetDay > daysInMonth) {
-                        daysInMonth
-                    }
-                    else {
-                        resetDay
+                    reset.timeInMillis = today.timeInMillis
+                    if (today.get(Calendar.DAY_OF_MONTH) >= resetDay) {
+                        reset.add(Calendar.MONTH, 1)
                     }
 
-                    if (today.get(Calendar.DAY_OF_MONTH) > resetDay)
-                        reset.set(Calendar.MONTH, reset.get(Calendar.MONTH) + 1)
-
+                    // Clamp the reset day against the target month (e.g. day 31 in February).
+                    resetDay = min(resetDay, reset.getActualMaximum(Calendar.DAY_OF_MONTH))
                     reset.set(Calendar.DAY_OF_MONTH, resetDay)
-                    reset.set(Calendar.HOUR_OF_DAY, 23)
-                    reset.set(Calendar.MINUTE, 59)
-                    reset.set(Calendar.SECOND, 59)
+                    reset.set(Calendar.HOUR_OF_DAY, 0)
+                    reset.set(Calendar.MINUTE, 0)
+                    reset.set(Calendar.SECOND, 0)
+                    reset.set(Calendar.MILLISECOND, 0)
 
                     dataUsage = round((getDeviceMobileDataUsage(applicationContext,
                         SESSION_MONTHLY, reset.get(Calendar.DAY_OF_MONTH))[2] / 1024f / 1024f) * 100) / 100
