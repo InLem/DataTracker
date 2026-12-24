@@ -199,6 +199,14 @@ class SmartDataAllocationService(context: Context, workerParams: WorkerParameter
             )
         }
 
+        // Refresh smart-quota widgets only after the newly calculated value is persisted.
+        val widgetRefresh = Intent("com.future.datatracker.action.DAILY_QUOTA_ALLOCATION_UPDATED")
+            .setComponent(android.content.ComponentName(
+                applicationContext,
+                Class.forName("com.drnoob.datamonitor.Widget.DailyQuotaWidget")
+            ))
+        applicationContext.sendBroadcast(widgetRefresh)
+
         return Result.success()
     }
 
