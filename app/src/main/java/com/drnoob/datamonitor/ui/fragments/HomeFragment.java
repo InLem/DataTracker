@@ -181,7 +181,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                                 }
                             }
                             mSetupDataPlan.setVisibility(View.GONE);
-                            updateDataBalance();
+                            refreshSmartDataAllocation();
                             dismissOnClick(snackbar);
                             snackbar.show();
                             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(getContext());
@@ -275,7 +275,6 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
         updateData();
         updateDataBalance();
         refreshOverview();
-        checkDataQuota();
 
         mMobileDataUsage.setSelected(true);
         mWifiDataUsage.setSelected(true);
@@ -759,7 +758,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
     public void onResume() {
         super.onResume();
         updateData();
-        updateDataBalance();
+        refreshSmartDataAllocation();
     }
 
     @Override
@@ -1292,29 +1291,45 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
         }
     }
 
-    private void checkDataQuota() {
-        if (preferences.getBoolean("smart_data_allocation", false)) {
-            long scheduledTime = preferences.getLong(DATA_QUOTA_SCHEDULED_RESET, 0);
-            long performedTime = preferences.getLong(DATA_QUOTA_PERFORMED_RESET, 0);
-
-            if (scheduledTime > 0 &&
-                    scheduledTime < System.currentTimeMillis() &&
-                    performedTime < scheduledTime) {
-                Log.d(TAG, "checkDataQuota: Performing a quota reset");
-
-                WorkManager workManager = WorkManager.getInstance(requireContext());
-                workManager.cancelUniqueWork("smart_data_allocation");
-                workManager.cancelUniqueWork("data_rollover");
-                OneTimeWorkRequest smartDataAllocationWorkRequest = new OneTimeWorkRequest
-                        .Builder(SmartDataAllocationService.class)
-                        .build();
-
-                workManager.enqueueUniqueWork(
-                        "smart_data_allocation",
-                        ExistingWorkPolicy.KEEP,
-                        smartDataAllocationWorkRequest
-                );
-            }
+    /**
+     * Recalculate smart daily allocation whenever the home screen is opened or
+     * the data plan is saved. This prevents a quota from a previous plan (for
+     * example, the full 8 GB plan limit) from being shown as today's quota.
+     */
+    private void refreshSmartDataAllocation() {
+        if (!preferences.getBoolean("smart_data_allocation", false)) {
+            updateDataBalance();
+            return;
         }
+
+        long scheduledTime = preferences.getLong(DATA_QUOTA_SCHEDULED_RESET, 0);
+        long performedTime = preferences.getLong(DATA_QUOTA_PERFORMED_RESET, 0);
+        WorkManager workManager = WorkManager.getInstance(requireContext());
+
+        if (scheduledTime > 0 &&
+                scheduledTime < System.currentTimeMillis() &&
+                performedTime < scheduledTime) {
+            Log.d(TAG, "refreshSmartDataAllocation: Performing a quota reset");
+            workManager.cancelUniqueWork("smart_data_allocation");
+            workManager.cancelUniqueWork("data_rollover");
+        }
+
+        OneTimeWorkRequest allocationRequest = new OneTimeWorkRequest
+                .Builder(SmartDataAllocationService.class)
+                .build();
+
+        workManager.enqueueUniqueWork(
+                "smart_data_allocation",
+                ExistingWorkPolicy.REPLACE,
+                allocationRequest
+        );
+
+        workManager.getWorkInfoByIdLiveData(allocationRequest.getId())
+                .observe(getViewLifecycleOwner(), workInfo -> {
+                    if (workInfo != null && workInfo.getState() == androidx.work.WorkInfo.State.SUCCEEDED) {
+                        // The worker has now stored the newly calculated daily quota.
+                        updateDataBalance();
+                    }
+                });
     }
 }
