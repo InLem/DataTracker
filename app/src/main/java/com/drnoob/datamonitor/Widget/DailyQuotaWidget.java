@@ -36,6 +36,10 @@ import android.os.RemoteException;
 import android.view.View;
 import android.widget.RemoteViews;
 import androidx.preference.PreferenceManager;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
+import com.drnoob.datamonitor.utils.SmartDataAllocationService;
 import com.drnoob.datamonitor.R;
 import com.drnoob.datamonitor.ui.activities.MainActivity;
 import java.text.ParseException;
@@ -46,14 +50,34 @@ import java.util.Locale;
 
 public class DailyQuotaWidget extends AppWidgetProvider {
     private static final String ACTION_REFRESH = "com.future.datatracker.action.REFRESH_DAILY_QUOTA_WIDGET";
+    private static final String ACTION_ALLOCATION_UPDATED = "com.future.datatracker.action.DAILY_QUOTA_ALLOCATION_UPDATED";
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        for (int id : ids) updateWidget(context, manager, id);
-        if (ids.length > 0) scheduleRefresh(context);
+        if (ids.length == 0) return;
+        boolean smart = PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("smart_data_allocation", false);
+        if (smart) {
+            // Never render a stale stored quota in smart mode. The allocation worker
+            // broadcasts ACTION_ALLOCATION_UPDATED after saving the fresh value.
+            OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(SmartDataAllocationService.class)
+                    .build();
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                    "smart_data_allocation",
+                    ExistingWorkPolicy.REPLACE,
+                    request
+            );
+        } else {
+            for (int id : ids) updateWidget(context, manager, id);
+        }
+        scheduleRefresh(context);
     }
 
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())
+        if (ACTION_ALLOCATION_UPDATED.equals(intent.getAction())) {
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            int[] ids = manager.getAppWidgetIds(new ComponentName(context, DailyQuotaWidget.class));
+            for (int id : ids) updateWidget(context, manager, id);
+        } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())
                 || Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
                 || ACTION_REFRESH.equals(intent.getAction())) {
             AppWidgetManager manager = AppWidgetManager.getInstance(context);

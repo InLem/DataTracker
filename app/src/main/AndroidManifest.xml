@@ -96,6 +96,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.SCREEN_ON" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.future.datatracker.action.DAILY_QUOTA_ALLOCATION_UPDATED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
