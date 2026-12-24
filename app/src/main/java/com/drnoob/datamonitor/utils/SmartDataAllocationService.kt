@@ -29,6 +29,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import com.drnoob.datamonitor.Widget.DailyQuotaWidget
 import com.drnoob.datamonitor.core.Values.DATA_LIMIT
 import com.drnoob.datamonitor.core.Values.DATA_QUOTA
 import com.drnoob.datamonitor.core.Values.DATA_QUOTA_SCHEDULED_RESET
@@ -201,10 +202,7 @@ class SmartDataAllocationService(context: Context, workerParams: WorkerParameter
 
         // Refresh smart-quota widgets only after the newly calculated value is persisted.
         val widgetRefresh = Intent("com.future.datatracker.action.DAILY_QUOTA_ALLOCATION_UPDATED")
-            .setComponent(android.content.ComponentName(
-                applicationContext,
-                Class.forName("com.drnoob.datamonitor.Widget.DailyQuotaWidget")
-            ))
+            .setComponent(android.content.ComponentName(applicationContext, DailyQuotaWidget::class.java))
         applicationContext.sendBroadcast(widgetRefresh)
 
         return Result.success()
