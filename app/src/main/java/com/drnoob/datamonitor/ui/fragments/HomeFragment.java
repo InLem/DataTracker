@@ -275,7 +275,6 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
         updateData();
         updateDataBalance();
         refreshOverview();
-        refreshSmartDataAllocation();
 
         mMobileDataUsage.setSelected(true);
         mWifiDataUsage.setSelected(true);
@@ -759,7 +758,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
     public void onResume() {
         super.onResume();
         updateData();
-        updateDataBalance();
+        refreshSmartDataAllocation();
     }
 
     @Override
@@ -1327,7 +1326,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
 
         workManager.getWorkInfoByIdLiveData(allocationRequest.getId())
                 .observe(getViewLifecycleOwner(), workInfo -> {
-                    if (workInfo != null && workInfo.getState().isFinished()) {
+                    if (workInfo != null && workInfo.getState() == androidx.work.WorkInfo.State.SUCCEEDED) {
                         // The worker has now stored the newly calculated daily quota.
                         updateDataBalance();
                     }
